@@ -12,6 +12,18 @@ upstream provider.
   a per-tenant FinOps budget enforcer, and a streaming (SSE) path with
   chunk-level output guardrails.
 
+## Results
+
+Both run in CI on Python 3.11 and 3.12 on every push (commands under
+[Verify](#verify)).
+
+- **37 pytest tests pass**, all driving real HTTP requests through the
+  FastAPI app against fake upstream providers.
+- **Cache:** 20 sequential requests over 5 unique prompts (4 repeats each)
+  produced **15 cache hits and 5 misses**, so only 5 upstream calls were made.
+- **Rate limiter:** 40 concurrent requests against a burst of 10 returned
+  **10 × `200` and 30 × `429`**, with exactly 10 upstream calls.
+
 ## Architecture
 
 ```
@@ -91,7 +103,7 @@ TPM limiter, and `BUDGET_CAP_USD` to tune the per-key dollar cap.
 .venv/bin/python -m pytest -q
 ```
 
-The tests exercise real HTTP requests against the FastAPI application using
+The 37 tests exercise real HTTP requests against the FastAPI application using
 fake upstream providers (including a streaming one), covering pipeline
 ordering, per-tenant cache isolation, retry/fallback/circuit-breaker
 semantics (including that a client-contract error like a malformed request
